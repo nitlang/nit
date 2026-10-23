@@ -25,8 +25,8 @@ in "C" `{
 
 #ifdef __APPLE__
 	#include <TargetConditionals.h>
-	#if defined(TARGET_OS_IPHONE) && __IPHONE_OS_VERSION_MIN_REQUIRED < 100000
-		// Preserve compatibility with pre-iOS 10 devices where there is no clock_get_time.
+	#if TARGET_OS_IPHONE && __IPHONE_OS_VERSION_MIN_REQUIRED < 100000
+		// Preserve compatibility with pre-iOS 10 devices where there is no clock_gettime.
 		#undef CLOCK_REALTIME
 	#endif
 #endif
