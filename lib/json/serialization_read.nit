@@ -287,6 +287,11 @@ class JsonDeserializer
 			return object.to_b
 		end
 
+		if object isa Int and base_static_type == "Float" then
+			# Float as Int
+			return object.to_f
+		end
+
 		return object
 	end
 
