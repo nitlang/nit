@@ -151,15 +151,23 @@ The _app.nit_ framework defines three annotations to customize the application p
   By default, the version is 0.1.
 
 * `app_files` tells the compiler where to find platform specific resource files associated to a module.
-  By default, only the root of the project is searched for the folders `android` and `ios`.
+  By default, only the root of the project is searched for the folders `android`, `ios` and `assets`.
   The `android` folder is used as base for the generated Android project,
   it can be used to specify the resource files, libs and even Java source files.
   The `ios` folder is searched for icons only.
+  The content of the shared `assets` folder is copied in the generated application package.
 
-  Each argument of `app_files` is a relative path to a folder containing extra `android` or `ios` folders.
+  Each argument of `app_files` is a relative path to a folder containing extra `android`, `ios` or `assets` folders.
   If there is no arguments, the parent folder of the annotated module is used.
-  In case of name conflicts in the resource files, the files from the project root have the lowest priority,
-  those associated to modules lower in the importation hierarchy have higher priority.
+
+  In case of name conflicts in the resource files and the assets,
+  the files from the project root have the highest priority,
+  followed by those associated to modules lower in the importation hierarchy.
+  A project can use this order to replace an asset of a library with a file of the same name.
+
+  On desktop platforms, the assets are gathered in the folder `assets` next to the executable.
+  This folder is replaced at each compilation, so the executable should be generated
+  outside of the root of the project, the typical `bin/` folder is recommended.
 
 ## Usage Example
 
