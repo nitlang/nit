@@ -18,11 +18,23 @@ module desktop
 import app
 
 redef class App
-	# Path to the expected location of the asset folder of this program
+	# Path to the asset folder of this program
 	#
-	# The asset folder should be located relative to the executable at `../assets/`.
+	# Relative path to the folder `assets` next to the executable, where
+	# the compiler gathered the assets of the project and of its libraries at
+	# build time.
+	#
+	# If the folder next to the executable is missing, fallback to `assets`
+	# in the working directory. This should access the source asset folder
+	# in the case the program runs in the interpreter from the root of the project.
+	#
 	# This value can be redefined to change the expected location.
-	var assets_dir: String = sys.program_name.dirname / "../assets/" is lazy
+	var assets_dir: String is lazy do
+		var dir = sys.program_name.dirname
+		var gathered = dir / "assets"
+		if gathered.file_exists then return gathered
+		return "assets"
+	end
 
 	redef fun setup
 	do
