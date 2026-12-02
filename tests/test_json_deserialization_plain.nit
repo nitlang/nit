@@ -27,6 +27,15 @@ class MyClass
 	redef fun to_s do return "<MyClass i:{i} s:{s} f:{f} a:[{a.join(", ")}] o:{o or else "<null>"}>"
 end
 
+class ConvertedTypes
+	serialize
+
+	var c: nullable Char
+	var b: nullable Byte
+
+	redef fun to_s do return "<ConvertedTypes c:{c or else "<null>"} b:{b or else "<null>"}>"
+end
+
 redef class JsonObject
 	redef fun to_s do return "<JsonObject "+join(", ", ":")+">"
 end
@@ -65,6 +74,10 @@ tests.add """
 # Invalid type on `o`
 tests.add """
 {"__class": "MyClass", "i": 123, "s": "hello", "f": 123.456, "a": ["one", "two"], "o": "Not the right type"}"""
+
+# String as Char and Int as Byte
+tests.add """
+{"__class": "ConvertedTypes", "c": "x", "b": 1}"""
 
 # Deserializing an invalid JSON string will raise an error
 tests.add "not valid json"

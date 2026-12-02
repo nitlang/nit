@@ -273,12 +273,16 @@ class JsonDeserializer
 			return array
 		end
 
-		if object isa String and object.length == 1 and static_type == "Char" then
+		if static_type == null then return object
+
+		# Adapt to known target static type when possible
+		var base_static_type = static_type.strip_nullable
+		if object isa String and object.length == 1 and base_static_type == "Char" then
 			# Char serialized as a JSON string
 			return object.chars.first
 		end
 
-		if object isa Int and static_type == "Byte" then
+		if object isa Int and base_static_type == "Byte" then
 			# Byte serialized as an integer
 			return object.to_b
 		end
