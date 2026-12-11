@@ -52,6 +52,26 @@ class AppProject
 		return mpackage.package_path or else "."
 	end
 
+	# Folders with resource files, by increasing priority
+	fun resource_dirs: Array[String]
+	do
+		var dirs = [project_root]
+		dirs.add_all files
+		return dirs
+	end
+
+	# Copy the assets of this project to the folder `assets` in `target_dir`
+	fun copy_assets(target_dir: String)
+	do
+		for dir in resource_dirs do
+			var source = dir / "assets"
+			if not source.file_exists then continue
+
+			var cp_cmd = ["cp", "-r", source.realpath, target_dir]
+			modelbuilder.toolcontext.exec_and_check(cp_cmd, "Assets error")
+		end
+	end
+
 	private var modelbuilder: ModelBuilder
 	private var mainmodule: MModule
 

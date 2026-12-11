@@ -337,18 +337,9 @@ target_link_libraries(nit_app gc
 		# ---
 		# Copy assets, resources in the Android project
 
-		## Collect path to all possible folder where we can find the `android` folder
-		var app_files = [project_root]
-		app_files.add_all project.files
+		project.copy_assets android_app_main
 
-		for path in app_files do
-			# Copy the assets folder
-			var assets_dir = path / "assets"
-			if assets_dir.file_exists then
-				assets_dir = assets_dir.realpath
-				toolcontext.exec_and_check(["cp", "-r", assets_dir, android_app_main], "Android project error")
-			end
-
+		for path in project.resource_dirs do
 			# Copy the whole `android` folder
 			var android_dir = path / "android"
 			if android_dir.file_exists then

@@ -99,8 +99,7 @@ private class IOSToolchain
 		plist.write_to_file compile_dir/"Info.plist"
 
 		# Copy all resources
-		var app_files = [app_project.project_root]
-		app_files.add_all app_project.files
+		var app_files = app_project.resource_dirs
 
 		var icons_found = false
 
@@ -129,14 +128,9 @@ private class IOSToolchain
 				icon_dir = icon_dir.realpath
 				toolcontext.exec_and_check(["cp", "-R", icon_dir, target_assets_dir], "iOS project error")
 			end
-
-			# Assets
-			var assets_dir = path / "assets"
-			if assets_dir.file_exists then
-				assets_dir = assets_dir.realpath
-				toolcontext.exec_and_check(["cp", "-r", assets_dir, compile_dir], "iOS project error")
-			end
 		end
+
+		app_project.copy_assets compile_dir
 
 		# ---
 		# project_folder.xcodeproj (projet meta data)
