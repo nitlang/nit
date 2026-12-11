@@ -43,6 +43,15 @@ class AppProject
 	# Extra folders where to find platform specific resource files
 	var files = new Array[String]
 
+	# Root folder of the package of the main module
+	#
+	# Without a package, defaults to the working directory.
+	var project_root: String is lazy do
+		var mpackage = mainmodule.first_real_mmodule.mpackage
+		if mpackage == null then return "."
+		return mpackage.package_path or else "."
+	end
+
 	private var modelbuilder: ModelBuilder
 	private var mainmodule: MModule
 

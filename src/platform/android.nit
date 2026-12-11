@@ -74,18 +74,8 @@ class AndroidToolchain
 		var project = new AndroidProject(toolcontext.modelbuilder, compiler.mainmodule)
 		var release = toolcontext.opt_release.value
 
-		# Compute the root of the project where could be assets and resources
-		var project_root = "."
-		var mpackage = compiler.mainmodule.first_real_mmodule.mpackage
-		if mpackage != null then
-			var root = mpackage.root
-			if root != null then
-				var filepath = root.filepath
-				if filepath != null then
-					project_root = filepath
-				end
-			end
-		end
+		# Root of the project where could be assets and resources
+		var project_root = project.project_root
 
 		# Gather app configs
 		# ---
