@@ -252,9 +252,19 @@ class Matrix
 		return s.to_s
 	end
 
+	# Is `other` a matrix of the same size with the same items?
+	#
+	# ~~~
+	# var a = new Matrix.from([[1.0, 2.0], [3.0, 4.0]])
+	# var b = new Matrix.from([[1.0, 2.0], [3.0, 4.0]])
+	# var c = new Matrix.from([[1.0, 2.0], [3.0, 5.0]])
+	# assert a == b
+	# assert a != c
+	# assert a != new Matrix.from([[1.0, 2.0]])
+	# ~~~
 	redef fun ==(other) do return other isa Matrix and
 		width == other.width and height == other.height and
-		items.equal_items(items, width*height)
+		items.equal_items(other.items, width*height)
 
 	redef fun hash do return items.hash_items(width*height)
 end
