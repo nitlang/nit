@@ -29,14 +29,16 @@ enum gc_option { gc_opt_large, gc_opt_malloc, gc_opt_boehm } gc_option;
 #endif
 
 #if defined(WITH_LIBGC) && defined(__APPLE__)
-#include <TargetConditionals.h>
-#if TARGET_OS_IPHONE
-static int GC_CALLBACK nit_ios_has_static_roots(const char *dlpi_name,
+#include <dlfcn.h>
+
+static int GC_CALLBACK nit_apple_has_static_roots(const char *dlpi_name,
 		void *section_start, size_t section_size) {
-	if (dlpi_name == NULL) return 1; /* unknown origin: keep it to be safe */
-	return strstr(dlpi_name, ".app/") != NULL;
+	/* The image defining this function should be the only one holding Nit objects */
+	Dl_info section, self_image;
+	if (!dladdr(section_start, &section) ||
+	    !dladdr((void*)&nit_apple_has_static_roots, &self_image)) return 1;
+	return section.dli_fbase == self_image.dli_fbase;
 }
-#endif
 #endif
 
 void *nit_raw_alloc(size_t s0)
@@ -128,9 +130,9 @@ void initialize_gc_option(void) {
 	switch(gc_option) {
 #ifdef WITH_LIBGC
 		case gc_opt_boehm:
-#if defined(__APPLE__) && TARGET_OS_IPHONE
+#if defined(__APPLE__)
 			/* Must be set before GC_INIT(), which registers the dyld roots. */
-			GC_register_has_static_roots_callback(nit_ios_has_static_roots);
+			GC_register_has_static_roots_callback(nit_apple_has_static_roots);
 #endif
 			GC_INIT();
 			break;
