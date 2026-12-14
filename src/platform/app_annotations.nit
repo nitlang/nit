@@ -43,6 +43,39 @@ class AppProject
 	# Extra folders where to find platform specific resource files
 	var files = new Array[String]
 
+	# Root folder of the package of the main module
+	#
+	# Without a package, defaults to the working directory.
+	var project_root: String is lazy do
+		var mpackage = mainmodule.first_real_mmodule.mpackage
+		if mpackage == null then return "."
+		return mpackage.package_path or else "."
+	end
+
+	# Folders with resource files, by increasing priority
+	fun resource_dirs: Array[String]
+	do
+		var dirs = files.to_a
+		dirs.add project_root
+		return dirs
+	end
+
+	# Copy the assets of this project to the folder `assets` in `target_dir`
+	#
+	# The `assets` folders of `resource_dirs` are copied in order.
+	# On asset name collision, the later more specialized folder, replaces
+	# the content of the earlier more general folder.
+	fun copy_assets(target_dir: String)
+	do
+		for dir in resource_dirs do
+			var source = dir / "assets"
+			if not source.file_exists then continue
+
+			var cp_cmd = ["cp", "-r", source.realpath, target_dir]
+			modelbuilder.toolcontext.exec_and_check(cp_cmd, "Assets error")
+		end
+	end
+
 	private var modelbuilder: ModelBuilder
 	private var mainmodule: MModule
 
@@ -63,8 +96,19 @@ class AppProject
 			if val != null then namespace = val
 		end
 
-		var annots = modelbuilder.collect_annotations_on_modules("app_files", mainmodule)
-		for a in annots do files.add_all a.as_relative_paths(modelbuilder)
+		# Collect `app_files` from the most general module to the most specific
+		var mmodules = mainmodule.model.mmodule_importation_hierarchy.linearize(
+			mainmodule.in_importation.greaters)
+		for mmodule in mmodules do
+			var amodule = modelbuilder.mmodule2node(mmodule)
+			if amodule == null then continue
+
+			var module_decl = amodule.n_moduledecl
+			if module_decl == null then continue
+
+			var annots = module_decl.get_annotations("app_files")
+			for a in annots do files.add_all a.as_relative_paths(modelbuilder)
+		end
 
 		modelbuilder.toolcontext.check_errors
 	end

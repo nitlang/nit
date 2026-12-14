@@ -98,22 +98,8 @@ private class IOSToolchain
 			app_project.version, app_project.version_code.to_s)
 		plist.write_to_file compile_dir/"Info.plist"
 
-		# Copy the folder `ios/AppIcon.appiconset` from the root of the project
-		var project_root = "."
-		var mpackage = compiler.mainmodule.first_real_mmodule.mpackage
-		if mpackage != null then
-			var root = mpackage.root
-			if root != null then
-				var filepath = root.filepath
-				if filepath != null then
-					project_root = filepath
-				end
-			end
-		end
-
 		# Copy all resources
-		var app_files = [project_root]
-		app_files.add_all app_project.files
+		var app_files = app_project.resource_dirs
 
 		var icons_found = false
 
@@ -142,14 +128,9 @@ private class IOSToolchain
 				icon_dir = icon_dir.realpath
 				toolcontext.exec_and_check(["cp", "-R", icon_dir, target_assets_dir], "iOS project error")
 			end
-
-			# Assets
-			var assets_dir = path / "assets"
-			if assets_dir.file_exists then
-				assets_dir = assets_dir.realpath
-				toolcontext.exec_and_check(["cp", "-r", assets_dir, compile_dir], "iOS project error")
-			end
 		end
+
+		app_project.copy_assets compile_dir
 
 		# ---
 		# project_folder.xcodeproj (projet meta data)

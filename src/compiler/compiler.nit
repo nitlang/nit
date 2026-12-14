@@ -22,5 +22,6 @@ import memory_logger
 import compiler_serialization
 
 import platform::android
+import platform::desktop_assets
 import platform::emscripten
 import platform::ios

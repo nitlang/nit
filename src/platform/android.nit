@@ -74,18 +74,8 @@ class AndroidToolchain
 		var project = new AndroidProject(toolcontext.modelbuilder, compiler.mainmodule)
 		var release = toolcontext.opt_release.value
 
-		# Compute the root of the project where could be assets and resources
-		var project_root = "."
-		var mpackage = compiler.mainmodule.first_real_mmodule.mpackage
-		if mpackage != null then
-			var root = mpackage.root
-			if root != null then
-				var filepath = root.filepath
-				if filepath != null then
-					project_root = filepath
-				end
-			end
-		end
+		# Root of the project where could be assets and resources
+		var project_root = project.project_root
 
 		# Gather app configs
 		# ---
@@ -347,18 +337,9 @@ target_link_libraries(nit_app gc
 		# ---
 		# Copy assets, resources in the Android project
 
-		## Collect path to all possible folder where we can find the `android` folder
-		var app_files = [project_root]
-		app_files.add_all project.files
+		project.copy_assets android_app_main
 
-		for path in app_files do
-			# Copy the assets folder
-			var assets_dir = path / "assets"
-			if assets_dir.file_exists then
-				assets_dir = assets_dir.realpath
-				toolcontext.exec_and_check(["cp", "-r", assets_dir, android_app_main], "Android project error")
-			end
-
+		for path in project.resource_dirs do
 			# Copy the whole `android` folder
 			var android_dir = path / "android"
 			if android_dir.file_exists then
